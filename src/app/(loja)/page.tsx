@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { products as staticProducts } from "@/data/products";
 import ProductCard from "@/components/ProductCard";
-import GanheButton from "@/components/GanheButton";
+
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useSearchParams } from "next/navigation";
 import { useSupabaseProducts } from "@/hooks/useSupabaseProducts";
@@ -51,10 +51,6 @@ export default function Home() {
   const urlColecao = queryParams.colecao || null;
   const urlSearch = queryParams.busca || null;
 
-  // Debug: log query params
-  console.log("Query params:", queryParams);
-  console.log("URL gender:", urlGender);
-
   // Merge with local state
   const effectiveFilters = {
     ...filters,
@@ -75,7 +71,17 @@ export default function Home() {
           return false;
         }
       }
-      if (effectiveFilters.category && p.category?.toLowerCase?.() !== effectiveFilters.category?.toLowerCase?.()) return false;
+      if (effectiveFilters.category) {
+        const cat = effectiveFilters.category.toLowerCase();
+        const pCat = p.category?.toLowerCase?.() || "";
+        if (cat === "baby doll e pijamas") {
+          if (!["baby doll e pijamas", "pijamas", "short doll"].includes(pCat) && p.ref !== "531") return false;
+        } else if (cat === "camisolas e robes") {
+          if (!["camisolas e robes", "linha noite", "camisolas"].includes(pCat)) return false;
+        } else if (cat === "moda praia") {
+          if (!["moda praia", "biquínis e maiô", "saída de praia"].includes(pCat)) return false;
+        } else if (pCat !== cat) return false;
+      }
       if (effectiveFilters.size) {
         try {
           const hasSize = Array.isArray(p.variants) && p.variants.some((v) => Array.isArray(v.sizes) && v.sizes.includes(effectiveFilters.size!)) ? true : false;
@@ -205,6 +211,21 @@ export default function Home() {
           </svg>
         </button>
 
+        <div className="absolute bottom-14 md:bottom-8 left-1/2 -translate-x-1/2 flex gap-3">
+          <Link
+            href="/cadastro"
+            className="bg-white/90 hover:bg-white text-primary font-bold py-2 px-5 rounded-full text-xs md:text-sm tracking-wide transition-colors shadow-md"
+          >
+            CADASTRE-SE
+          </Link>
+          <Link
+            href="/cadastro"
+            className="bg-primary/90 hover:bg-primary text-white font-bold py-2 px-5 rounded-full text-xs md:text-sm tracking-wide transition-colors shadow-md"
+          >
+            SEJA REVENDEDORA
+          </Link>
+        </div>
+
         <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2">
           {activeBanners.map((_, i) => (
             <button
@@ -220,120 +241,81 @@ export default function Home() {
       </section>
 
       {/* 2. Benefits Bar */}
-      <section className="bg-gradient-to-r from-primary via-primary to-primary text-white">
-        <div className="max-w-7xl mx-auto px-4 py-6 md:py-8">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-8">
-            <div className="flex items-center gap-4 justify-center">
-              <svg className="w-10 h-10 md:w-12 md:h-12 flex-shrink-0" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24">
+      <section className="bg-primary text-white">
+        <div className="max-w-7xl mx-auto px-4 py-3">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div className="flex items-center gap-3 justify-center">
+              <svg className="w-7 h-7 flex-shrink-0" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
               </svg>
               <div>
-                <p className="text-sm md:text-base font-black tracking-wide uppercase">Cadastre-se</p>
-                <p className="text-xs md:text-sm opacity-90 uppercase font-semibold">Seja uma revendedora</p>
+                <p className="text-xs md:text-sm font-bold tracking-wide uppercase">Cadastre-se</p>
+                <p className="text-[10px] md:text-[11px] opacity-80 uppercase">Seja uma revendedora</p>
               </div>
             </div>
-            <div className="flex items-center gap-4 justify-center">
-              <svg className="w-10 h-10 md:w-12 md:h-12 flex-shrink-0" fill="currentColor" viewBox="0 0 24 24">
+            <div className="flex items-center gap-3 justify-center">
+              <svg className="w-7 h-7 flex-shrink-0" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
               </svg>
               <div>
-                <p className="text-sm md:text-base font-black tracking-wide uppercase">Pra você</p>
-                <p className="text-xs md:text-sm opacity-90 uppercase font-semibold">Peças que são tendências!</p>
+                <p className="text-xs md:text-sm font-bold tracking-wide uppercase">Pra você</p>
+                <p className="text-[10px] md:text-[11px] opacity-80 uppercase">Peças que são tendências!</p>
               </div>
             </div>
-            <div className="flex items-center gap-4 justify-center">
-              <svg className="w-10 h-10 md:w-12 md:h-12 flex-shrink-0" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24">
+            <div className="flex items-center gap-3 justify-center">
+              <svg className="w-7 h-7 flex-shrink-0" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
               <div>
-                <p className="text-sm md:text-base font-black tracking-wide uppercase">Pronta-entrega</p>
-                <p className="text-xs md:text-sm opacity-90 uppercase font-semibold">Da fábrica para sua loja</p>
+                <p className="text-xs md:text-sm font-bold tracking-wide uppercase">Pronta-entrega</p>
+                <p className="text-[10px] md:text-[11px] opacity-80 uppercase">Da fábrica para sua loja</p>
               </div>
             </div>
-            <div className="flex items-center gap-4 justify-center">
-              <svg className="w-10 h-10 md:w-12 md:h-12 flex-shrink-0" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24">
+            <div className="flex items-center gap-3 justify-center">
+              <svg className="w-7 h-7 flex-shrink-0" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 18.75a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 01-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 00-3.213-9.193 2.056 2.056 0 00-1.58-.86H14.25M16.5 18.75h-2.25m0-11.177v-.958c0-.568-.422-1.048-.987-1.106a48.554 48.554 0 00-10.026 0 1.106 1.106 0 00-.987 1.106v7.635m12-6.677v6.677m0 4.5v-4.5m0 0h-12" />
               </svg>
               <div>
-                <p className="text-sm md:text-base font-black tracking-wide uppercase">Frete grátis</p>
-                <p className="text-xs md:text-sm opacity-90 uppercase font-semibold">Consulte as nossas condições</p>
+                <p className="text-xs md:text-sm font-bold tracking-wide uppercase">Frete grátis</p>
+                <p className="text-[10px] md:text-[11px] opacity-80 uppercase">Consulte as nossas condições</p>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 3. Secondary Banners */}
-      <section className="max-w-7xl mx-auto px-4 py-8 md:py-10">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <Link href="/cadastro" className="block">
-            <div className="relative overflow-hidden" style={{ aspectRatio: "460/242" }}>
-              <Image
-                src="/banners/banner-secundario-1.jpg"
-                alt="Cadastre-se e aproveite!"
-                fill
-                className="object-cover hover:scale-105 transition-transform duration-300"
-                sizes="(max-width: 768px) 100vw, 50vw"
-              />
-              <div className="absolute inset-0 bg-gradient-to-r from-[#7BA05B]/40 to-[#9DB87D]/30 hover:from-[#7BA05B]/35 hover:to-[#9DB87D]/25 transition-all duration-300" />
-            </div>
-          </Link>
-          <Link href="/" className="block">
-            <div className="relative overflow-hidden" style={{ aspectRatio: "460/242" }}>
-              <Image
-                src="/banners/banner-secundario-2.jpg"
-                alt="Atacado para todo Brasil"
-                fill
-                className="object-cover hover:scale-105 transition-transform duration-300"
-                sizes="(max-width: 768px) 100vw, 50vw"
-              />
-              <div className="absolute inset-0 bg-gradient-to-r from-[#9DB87D]/30 to-[#7BA05B]/40 hover:from-[#9DB87D]/25 hover:to-[#7BA05B]/35 transition-all duration-300" />
-            </div>
-          </Link>
+      {/* 3. Category Bar */}
+      <section className="max-w-7xl mx-auto px-4 pt-6 pb-2">
+        <div className="flex flex-wrap gap-2 justify-center">
+          <button
+            onClick={() => setFilters(prev => ({ ...prev, category: null }))}
+            className={`px-4 py-2 rounded-full text-xs font-bold tracking-wide transition-colors ${
+              !effectiveFilters.category
+                ? "bg-primary text-white"
+                : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+            }`}
+          >
+            TODOS
+          </button>
+          {["Baby Doll e Pijamas", "Calcinhas", "Camisolas e Robes", "Conjuntos", "Moda Praia", "Sutiãs"].map((cat) => {
+            const label = cat === "Camisolas e Robes" ? "Camisolas" : cat;
+            return (
+            <button
+              key={cat}
+              onClick={() => setFilters(prev => ({ ...prev, category: prev.category?.toLowerCase() === cat.toLowerCase() ? null : cat }))}
+              className={`px-4 py-2 rounded-full text-xs font-bold tracking-wide transition-colors ${
+                effectiveFilters.category?.toLowerCase() === cat.toLowerCase()
+                  ? "bg-primary text-white"
+                  : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+              }`}
+            >
+              {label.toUpperCase()}
+            </button>
+          );})}
         </div>
       </section>
 
-      {/* 4. Seja Revendedora */}
-      <section className="relative overflow-hidden bg-gradient-to-r from-[#d4e8d0] via-[#e8f0e4] to-[#d4e8d0]">
-        <div className="max-w-7xl mx-auto flex items-center justify-center">
-          <div className="hidden md:block w-1/4 relative h-[350px] overflow-hidden">
-            <Image
-              src="/banners/banner-principal-1.jpg"
-              alt=""
-              fill
-              className="object-cover object-top"
-              sizes="25vw"
-            />
-          </div>
-          <div className="text-center py-12 md:py-8 md:w-2/4 px-8">
-            <p className="text-4xl md:text-7xl text-primary font-bold leading-tight">
-              Seja
-            </p>
-            <p className="text-4xl md:text-6xl font-black text-gray-900 leading-tight mb-6">
-              revendedora
-            </p>
-            <Image
-              src="/logo-bn.png"
-              alt="Beleza Nativa"
-              width={220}
-              height={100}
-              className="mx-auto mb-6"
-            />
-            <GanheButton size="lg" position="relative" />
-          </div>
-          <div className="hidden md:block w-1/4 relative h-[350px] overflow-hidden">
-            <Image
-              src="/banners/banner-principal-2.jpg"
-              alt=""
-              fill
-              className="object-cover object-top"
-              sizes="25vw"
-            />
-          </div>
-        </div>
-      </section>
-
-      {/* 5. Products */}
+      {/* 4. Products */}
       <section className="max-w-7xl mx-auto px-4 py-8 pb-12">
         {/* Search Bar */}
         <div className="mb-8">
@@ -393,7 +375,7 @@ export default function Home() {
                 </p>
               </div>
             )}
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               {filteredProducts.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}
